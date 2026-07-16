@@ -1,18 +1,4 @@
-"""
-face_filter.py
 
-Real-time face-landmark detection + a simple expression-triggered filter,
-built on MediaPipe's Face Mesh (468 3D landmarks).
-
-Setup:
-    conda create -n cvfilter python=3.11 -y
-    conda activate cvfilter
-    pip install -r requirements.txt
-
-Run from a folder that also has left_eye.png, right_eye.png, fire.png:
-    python face_filter.py
-Press ESC to quit.
-"""
 
 import itertools
 
