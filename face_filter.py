@@ -29,26 +29,20 @@ def load_filter(
 
 
 def landmark_points(landmarks, connections, w, h):
-    """Pixel-space (x, y) points for one face part (e.g. just the left eye),
-    pulled out of the full 468-point set using MediaPipe's index groups."""
+
     idx = set(itertools.chain(*connections))
     return np.array([(int(landmarks[i].x * w), int(landmarks[i].y * h)) for i in idx])
 
 
 def height_ratio(landmarks, part, w, h):
-    """How tall a face part is, as a % of the whole face's height.
-    This ratio is the signal used to decide open vs. closed — no ML needed,
-    just geometry: an open eye/mouth is taller relative to the face than a
-    closed one."""
+
     _, _, _, part_h = cv2.boundingRect(landmark_points(landmarks, part, w, h))
     _, _, _, face_h = cv2.boundingRect(landmark_points(landmarks, FACE_OVAL, w, h))
     return (part_h / face_h) * 100 if face_h else 0
 
 
 def overlay(frame, filter_img, landmarks, part, w, h, scale=2.5):
-    """Paste filter_img onto frame, centered on `part` and sized relative to it.
-    filter_img must have a near-black background — that's what gets masked out
-    so only the graphic itself shows, with the camera feed visible around it."""
+
     points = landmark_points(landmarks, part, w, h)
     _, _, _, part_h = cv2.boundingRect(points)
     center = points.mean(axis=0).astype(int)
@@ -61,8 +55,7 @@ def overlay(frame, filter_img, landmarks, part, w, h, scale=2.5):
     x1, y1 = center[0] - target_w // 2, center[1] - target_h // 2
     x2, y2 = x1 + target_w, y1 + target_h
     if x1 < 0 or y1 < 0 or x2 > w or y2 > h:
-        return frame  # would spill off-frame — skip this frame rather than crash
-
+        return frame  
     mask = cv2.threshold(
         cv2.cvtColor(resized, cv2.COLOR_BGR2GRAY), 10, 255, cv2.THRESH_BINARY_INV
     )[1]
